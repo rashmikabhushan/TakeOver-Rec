@@ -1,0 +1,17 @@
+# Data (too large for GitHub; download Yambda-50M from Hugging Face)
+Dataset/
+processed/
+*.parquet
+
+# Trained model and demo cache (over GitHub's file size limits; needed only for the live demo)
+demo/full/iql_BC_model.pt
+demo/live/cache.npz
+
+# Python / OS clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+desktop.ini
+Thumbs.db
+~$*
+*.zip
