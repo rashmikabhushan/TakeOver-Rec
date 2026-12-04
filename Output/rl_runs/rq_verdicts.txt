@@ -1,0 +1,20 @@
+MAIN CLAIM: the method against the best non-RL baselines
+  IQL + A + B + C vs SR on listen+: -0.0245 [-0.0447, -0.0043] -> significantly worse
+  IQL + A + B + C vs SR on takeover: +0.0417 [+0.0119, +0.0801] -> significantly better
+  IQL + A + B + C vs History on listen+: +0.0047 [+0.0005, +0.0096] -> significantly better
+  IQL + A + B + C vs History on takeover: -0.0300 [-0.0621, -0.0010] -> significantly worse
+  IQL + A + B + C vs SASRec on listen+: +0.0590 [+0.0421, +0.0795] -> significantly better
+  IQL + A + B + C vs SASRec on takeover: +0.0473 [+0.0204, +0.0841] -> significantly better
+RQ1 (idea A): takeover AUC, and accuracy kept?
+  takeover AUC IQL 0.525 -> IQL + A 0.525; IQL + A vs IQL on listen+: +0.0000 [+0.0000, +0.0000] -> no significant difference
+  IQL + A + B + C vs IQL + B + C on takeover: +0.0000 [+0.0000, +0.0000] -> no significant difference
+RQ2 (ideas B and C): is the wanted song ranked higher, and is it more than adding self-chosen songs?
+  IQL + C vs IQL on takeover: +0.0035 [-0.0038, +0.0146] -> no significant difference
+  IQL + B vs IQL on takeover: +0.0042 [-0.0030, +0.0147] -> no significant difference
+  IQL + B vs BC-all on takeover: +0.0077 [-0.0022, +0.0215] -> no significant difference
+  IQL + B + C vs IQL + C on takeover: +0.0002 [-0.0016, +0.0027] -> no significant difference
+RQ3: offline RL vs REINFORCE and vs supervised learning
+  IQL vs REINFORCE on listen+: -0.0024 [-0.0038, -0.0011] -> significantly worse
+  CQL vs REINFORCE on listen+: -0.0002 [-0.0013, +0.0012] -> no significant difference
+  IQL + A + B + C vs BC-rec + C on listen+: +0.0003 [-0.0006, +0.0013] -> no significant difference
+  IQL + A + B + C vs BC-rec + C on takeover: +0.0037 [-0.0102, +0.0189] -> no significant difference

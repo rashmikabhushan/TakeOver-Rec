@@ -1,0 +1,70 @@
+{
+ "bc_rec": {
+  "n_neg": 128,
+  "lam": 0.0,
+  "pen": "broad",
+  "eta": 0.0,
+  "gate": "full",
+  "seed": 0,
+  "algo": "bc_rec"
+ },
+ "bc_all": {
+  "n_neg": 128,
+  "lam": 0.0,
+  "pen": "broad",
+  "eta": 0.0,
+  "gate": "full",
+  "seed": 0,
+  "algo": "bc_all"
+ },
+ "reinforce": {
+  "n_neg": 128,
+  "gamma": 0.9,
+  "lam": 0.0,
+  "pen": "broad",
+  "eta": 0.0,
+  "gate": "full",
+  "seed": 0,
+  "algo": "reinforce",
+  "K": 10,
+  "cap": 2
+ },
+ "cql": {
+  "n_neg": 128,
+  "gamma": 0.9,
+  "lam": 0.0,
+  "pen": "broad",
+  "eta": 0.0,
+  "gate": "full",
+  "seed": 0,
+  "algo": "cql",
+  "alpha": 1.0
+ },
+ "iql": {
+  "n_neg": 128,
+  "gamma": 0.9,
+  "lam": 0.0,
+  "pen": "broad",
+  "eta": 0.0,
+  "gate": "full",
+  "seed": 0,
+  "algo": "iql",
+  "tau": 0.9,
+  "beta": 1.0
+ },
+ "enc": {
+  "d": 32,
+  "layers": 1,
+  "heads": 1,
+  "max_len": 50,
+  "dropout": 0.1,
+  "lr": 0.001
+ },
+ "val_listen+_ndcg10": {
+  "bc_rec": 0.0856286873004077,
+  "bc_all": 0.08615693171974638,
+  "reinforce": 0.08488989420939548,
+  "cql": 0.08618980867286292,
+  "iql": 0.08279252893790112
+ }
+}

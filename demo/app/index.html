@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Made for you</title>
+<style>
+:root{
+  --bg:#0c0d12; --card:#15161d; --ink:#f3f4f7; --mute:#9aa1b2; --line:#262834; --soft:#1d1f29;
+  --green:#1ed760; --green-soft:#10301f; --green-ink:#5ef09a;
+  --amber-soft:#3a3016; --amber-ink:#f0cf72; --rose:#f08a95; --rose-soft:#3a1f27;
+  --blue:#f2b57e; --blue-soft:#3b2a1c; --lilac:#b9a6f7; --lilac-soft:#2b2450;
+  --shadow:0 8px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box} html{color-scheme:dark}
+body{margin:0;background:radial-gradient(1100px 520px at 72% -8%,#2b1d52 0,transparent 62%),radial-gradient(800px 400px at 0% 0%,#10281f 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.shell{max-width:1220px;margin:0 auto;padding:18px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.shell>*{min-width:0}
+@media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}}
+/* sidebar */
+.side{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);align-self:start}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:16px}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#1ed760,#7c5cff);display:grid;place-items:center}
+.side h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:600}
+.me{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:2px solid transparent;border-radius:14px;padding:8px}
+.me:hover{background:var(--soft)} .me[aria-pressed=true]{background:var(--green-soft);border-color:#1f6b3f}
+.me img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.me b{display:block;line-height:1.2}
+.adv{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.adv summary{cursor:pointer;color:var(--mute);font-size:13px;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv .body{padding-top:10px;display:grid;gap:12px}
+.adv label{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+.adv input[type=range]{width:100%;accent-color:var(--green)}
+.find{display:flex;gap:6px}.find input{flex:1;min-width:0;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:7px 9px;font:inherit;color:var(--ink)}
+.find button{border:0;background:var(--ink);color:#0c0d12;border-radius:10px;padding:0 12px}
+.err{color:var(--rose);font-size:12px;min-height:14px}
+/* hero */
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.hero img{width:64px;height:64px;border-radius:50%}
+.hero h1{margin:0;font-size:24px;line-height:1.2}.hero p{margin:2px 0 0;color:var(--mute)}
+.nextbtn{margin-left:auto;border:0;background:var(--green);color:#052e16;border-radius:999px;padding:9px 20px;font-weight:600;box-shadow:var(--shadow)}
+.nextbtn:hover{background:#3ae374}
+.panel{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:19px}
+.sub{color:var(--mute);font-size:13px;margin:-8px 0 12px}
+/* covers */
+.cover{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden}
+.cover .note{position:absolute;right:8px;bottom:4px;font-size:22px;opacity:.6;color:#fff}
+/* now playing */
+.np{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#3b2a7d,#1b1c2a 72%);border-radius:16px;padding:16px}
+.np .cover{width:132px;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.np .tt{flex:1;min-width:210px}
+.np small{color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+.np h3{margin:2px 0 8px;font-size:22px}
+.prog{height:5px;background:#2c2f3d;border-radius:3px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--green)}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-right:6px;vertical-align:middle}
+.eq i{width:3px;background:var(--green);border-radius:2px;animation:b 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.25s}.eq i:nth-child(3){animation-delay:.5s}
+@keyframes b{0%,100%{height:3px}50%{height:14px}}
+.recent{display:flex;gap:10px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:thin}
+.rt{width:92px;flex:none}.rt .n{font-size:12.5px;font-weight:600;margin-top:5px}.rt .m{font-size:11px;color:var(--mute)}
+/* queue */
+.q{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:12px}
+.q:hover{background:var(--soft)}
+.q .no{width:20px;text-align:right;color:#6f7687;font-size:13px}
+.q .cover{width:46px;border-radius:9px;flex:none}
+.q .tt{flex:1;min-width:0}.q .nm{font-weight:600}.q .why{font-size:12px;color:var(--mute)}
+.q .tag{font-size:12px;font-weight:700;color:var(--green-ink);background:var(--green-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.q .pl{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-size:11px;flex:none}
+.q.hit{background:var(--green-soft);box-shadow:inset 3px 0 0 var(--green)}
+.chip{display:inline-block;font-size:11px;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.c-rec{background:var(--blue-soft);color:var(--blue)}.c-own{background:var(--lilac-soft);color:var(--lilac)}
+.c-good{background:var(--green-soft);color:var(--green-ink)}.c-bad{background:var(--rose-soft);color:var(--rose)}.c-warn{background:var(--amber-soft);color:var(--amber-ink)}
+/* compare drawer */
+.cmpd{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.cmpd>summary{cursor:pointer;padding:16px 18px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+.cmpd>summary::-webkit-details-marker{display:none}
+.cmpd>summary::after{content:"▾";margin-left:auto;color:var(--mute)}
+.cmpd[open]>summary::after{content:"▴"}
+.cmpd .in{padding:0 18px 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 12px}.kpi small{color:var(--mute);display:block;font-size:12px}.kpi b{font-size:21px;color:var(--green-ink)}.kpi span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:13px}
+.tab[aria-selected=true]{background:var(--green-soft);border-color:#1f6b3f;color:var(--green-ink);font-weight:600}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cmp>div{border:1px solid var(--line);border-radius:12px;padding:6px}.cmp h3{margin:6px 8px;font-size:13px}
+.race{display:grid;gap:9px;margin-top:6px}
+.rr{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:13px}
+.track{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;border-radius:7px;background:#3a3e50}
+.rr.me .track i{background:linear-gradient(90deg,#7cf0ae,#1ed760)} .rr.me{font-weight:700}
+@media(max-width:560px){.rr{grid-template-columns:100px 1fr 70px}}
+.story{background:var(--green-soft);border-radius:14px;padding:12px 15px;border-left:5px solid var(--green);margin-top:14px}
+.story p{margin:0 0 5px}.story p:last-child{margin:0}
+.h3{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:600}
+.loading{opacity:.55;transition:opacity .15s}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="logo">♪</div>Made for you</div>
+    <h2>Listeners</h2>
+    <div id="users"></div>
+    <details class="adv">
+      <summary>Settings</summary>
+      <div class="body">
+        <div><label for="w">Weight of listening history: <b id="wv">2</b></label><input type="range" id="w" min="0" max="8" step="1" value="2"></div>
+        <div><label><input type="checkbox" id="every"> Show every moment, not only the highlights</label></div>
+        <div style="color:var(--mute);font-size:12px">Online version: results for these three listeners were computed in advance with the trained model. Opening any other listener needs the local demo (demo/live).</div><div class="err" id="err"></div>
+      </div>
+    </details>
+  </aside>
+
+  <main id="main">
+    <div class="hero">
+      <img id="heroav" alt="">
+      <div><h1 id="hi"></h1><p>Your next tracks, picked for you.</p></div>
+      <button class="nextbtn" id="nextm">Next ›</button>
+    </div>
+
+    <div class="panel">
+      <div class="np" id="np"></div>
+      <div class="recent" id="recent"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Up next, made for you</h2>
+      <div class="sub" id="upsub"></div>
+      <div id="up"></div>
+    </div>
+
+    <details class="cmpd" id="cmpd">
+      <summary>Compare with other recommenders</summary>
+      <div class="in">
+        <div class="kpis">
+          <div class="kpi"><small>Next track in the top 10, all moments</small><b>15.3%</b> <span>Sequential rules 12.0% · History 10.5%</span></div>
+          <div class="kpi"><small>Same, when the listener leaves the queue for their own pick</small><b>24.3%</b> <span>Sequential rules 3.0% · History 24.9%</span></div>
+        </div>
+        <div class="h3">What the listener actually played next</div>
+        <div id="actual"></div>
+        <div class="tabs" id="tabs"></div>
+        <div id="queue"></div>
+        <div class="h3">Where that track landed in each list</div>
+        <div class="race" id="race"></div>
+        <div class="story" id="story"></div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = {user:null, mom:null, i:0, w:2, tab:"history", data:null, users:[]};
+const NAMES = {ours:"Made for you", history:"Personal history", seq:"Sequential rules", pop:"Most popular"};
+const hue = t => (t*47)%360;
+const cover = (t) => { const h=hue(t);
+  return `<div class="cover" style="background:radial-gradient(circle at 22% 28%,hsl(${(h+70)%360} 85% 78% / .42) 0 20%,transparent 21%),linear-gradient(135deg,hsl(${h} 62% 50%),hsl(${(h+45)%360} 66% 34%))"><span class="note">♪</span></div>`; };
+// Static version: answers precomputed with the trained model (same as demo/live/server.py), read from data/.
+const CACHE = {};
+const load = async (f) => { if(!CACHE[f]){ const r = await fetch("data/"+f); if(!r.ok) throw new Error("could not load "+f); CACHE[f] = await r.json(); } return CACHE[f]; };
+const api = async (path) => {
+  const u = new URL(path, location.href), q = u.searchParams;
+  if(u.pathname.endsWith("/api/users")) return load("users.json");
+  if(u.pathname.endsWith("/api/moments")) return load(`m_${q.get("uid")}.json`);
+  const d = await load(`s_${q.get("uid")}_${q.get("i")}.json`);
+  return {...d, systems: {...d.base, ours: d.ours[String(+q.get("w"))]}};
+};
+const fmt = n => n.toLocaleString();
+
+async function init(){
+  S.users = (await api("/api/users")).map((u,i)=>({...u, av:`avatars/u${i+1}.svg`}));
+  $("users").innerHTML = S.users.map(u=>`<button class="me" data-uid="${u.uid}" aria-pressed="false"><img src="${u.av}" alt=""><span><b>${u.name}</b></span></button>`).join("");
+  await pickUser(S.users[0]);
+}
+async function pickUser(u){
+  $("err").textContent="";
+  try{ S.mom = await api("/api/moments?uid="+u.uid); }catch(e){ $("err").textContent = e.message; return; }
+  S.user = u; S.i = S.mom.default; S.every = $("every").checked;
+  S.order = [...S.mom.moments].filter(m=>m.tier>0).sort((a,b)=>b.tier-a.tier||a.i-b.i).map(m=>m.i);   // highlights first
+  document.querySelectorAll(".me").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.uid===u.uid));
+  $("heroav").src = u.av; $("hi").textContent = `Welcome back, ${u.name}`;
+  await show();
+}
+async function show(){
+  $("main").classList.add("loading");
+  let d; try{ d = await api(`/api/score?uid=${S.user.uid}&i=${S.i}&w=${S.w}`); }catch(e){ $("err").textContent=e.message; return; }
+  S.data = d; $("main").classList.remove("loading"); render();
+}
+function step(k){
+  const list = (!S.every && S.order.length) ? S.order : S.mom.moments.map(m=>m.i);
+  const at = list.indexOf(S.i), n = list.length;
+  S.i = list[((at<0 ? 0 : at+k) % n + n) % n]; show();
+}
+
+const tile = c => `<div class="rt" title="Track ${c.t}">${cover(c.t)}<div class="n">Track ${c.t}</div><div class="m">${c.pct<50?"skipped":"played"}</div></div>`;
+function rows(sys, tagHit, ours){
+  const miss = ['history','seq','pop'].filter(k=>!S.data.systems[k].hit);
+  const note = miss.length===3 ? 'Missed by every other recommender' : (miss.length ? 'Missed by '+miss.map(k=>NAMES[k]).join(', ') : '');
+  return sys.items.map((x,i)=>`<div class="q ${x.target&&tagHit?"hit":""}"><span class="no">${i+1}</span>${cover(x.t)}
+    <div class="tt"><div class="nm">Track ${x.t}</div><div class="why">${x.n?`You've played this ${x.n}×`:"New for you"}${x.follows?" · goes well with what you just heard":""}${ours&&x.target&&note?` <span class="chip c-good">${note}</span>`:""}</div></div>
+    ${x.target&&tagHit?`<span class="tag">✓ what they chose next</span>`:`<span class="pl">▶</span>`}</div>`).join("");
+}
+function render(){
+  const d = S.data, last = d.ctx[d.ctx.length-1], ours = d.systems.ours;
+  $("np").innerHTML = last ? `${cover(last.t)}<div class="tt"><small><span class="eq"><i></i><i></i><i></i></span>Just played</small>
+      <h3>Track ${last.t}</h3><div class="prog"><i style="width:${last.pct}%"></i></div>
+      <div style="color:var(--mute);font-size:13px">${last.pct<50?"Skipped":"Played"} at ${last.pct}%</div></div>` : "";
+  $("recent").innerHTML = d.ctx.slice(0,-1).reverse().map(tile).join("");
+  const lt = last ? `Because you just played Track ${last.t}` : "Picked for you";
+  $("upsub").textContent = lt;
+  $("up").innerHTML = rows(ours, true, true);
+  // comparison drawer
+  const nx = d.next, mk = S.mom.moments[S.i].kind;
+  $("actual").innerHTML = `<div style="display:flex;gap:12px;align-items:center">${`<div style="width:64px">${cover(nx.t)}</div>`}<div>
+    <b>Track ${nx.t}</b> ${mk==="takeover"?`<span class="chip c-warn">Left the queue for their own pick</span>`:`<span class="chip ${nx.rec?"c-rec":"c-own"}">${nx.rec?"from a recommendation":"their own pick"}</span>`}<br>
+    <span style="color:var(--mute);font-size:13px">${nx.pct<50?"Skipped at ":"Played "}${nx.pct}% · ${d.prior?`played ${d.prior}× before`:"first time they played it"}</span></div></div>`;
+  $("tabs").innerHTML = ["history","seq","pop"].map(k=>`<button class="tab" data-tab="${k}" aria-selected="${S.tab===k}">${NAMES[k]}</button>`).join("")
+    + `<button class="tab" data-tab="all" aria-selected="${S.tab==="all"}">Side by side</button>`;
+  const sysHead = k => { const s=d.systems[k]; return `<span class="chip ${s.hit?"c-good":"c-bad"}">${s.hit?"found it":"missed it"}</span>`; };
+  if(S.tab==="all"){
+    $("queue").innerHTML = `<div class="cmp">${["ours","history","seq","pop"].map(k=>`<div><h3>${NAMES[k]} ${sysHead(k)}</h3>${rows(d.systems[k],true,k==="ours")}</div>`).join("")}</div>`;
+  } else {
+    $("queue").innerHTML = `<div style="margin:0 0 6px">${sysHead(S.tab)}</div>${rows(d.systems[S.tab],true)}`;
+  }
+  const N = d.catalogue;
+  $("race").innerHTML = ["ours","history","seq","pop"].map(k=>{
+    const r = d.systems[k].rank, w = r ? Math.max(3, 100*(1-Math.log10(r)/Math.log10(N))) : 0;
+    return `<div class="rr ${k==="ours"?"me":""}"><span>${NAMES[k]}</span><div class="track"><i style="width:${w}%"></i></div><span>${r?`#${fmt(r)}`:"–"}</span></div>`; }).join("");
+  const p=[], pos = ours.items.findIndex(x=>x.target)+1;
+  if(ours.hit){
+    p.push(`<b>Made for you had Track ${nx.t} at position ${pos}.</b> ${mk==="takeover"?"The listener would not have needed to leave the queue to find it.":"It would have been one tap away."}`);
+    const miss = ["history","seq","pop"].filter(k=>!d.systems[k].hit);
+    if(miss.length===3) p.push("Every other recommender missed it.");
+    else if(miss.length) p.push(`Missed by: ${miss.map(k=>NAMES[k]).join(", ")}.`);
+  } else {
+    p.push(`<b>Track ${nx.t} was not in the top 10 this time</b> (it ranked #${fmt(ours.rank||0)} of ${fmt(N)}).${d.systems.history.hit?" Personal history did catch it.":""}`);
+  }
+  $("story").innerHTML = p.map(x=>`<p>${x}</p>`).join("");
+}
+document.addEventListener("click", e=>{
+  const m = e.target.closest(".me"); if(m) return pickUser(S.users.find(u=>u.uid===+m.dataset.uid));
+  const t = e.target.closest(".tab"); if(t){ S.tab=t.dataset.tab; return render(); }
+});
+$("nextm").onclick = () => step(1);
+document.addEventListener("keydown", e=>{ if(e.target.tagName==="INPUT") return; if(e.key==="ArrowRight") step(1); if(e.key==="ArrowLeft") step(-1); });
+$("every").onchange = e => { S.every = e.target.checked; };
+let tmr; $("w").oninput = e => { S.w=+e.target.value; $("wv").textContent=S.w; clearTimeout(tmr); tmr=setTimeout(show,150); };
+init().catch(e=>{ $("err").textContent = e.message; });
+</script>
+</body>
+</html>

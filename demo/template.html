@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takeover-Aware RL Demo</title>
+<style>
+:root{
+  --bg:#f5f6f7; --card:#ffffff; --ink:#22262a; --mute:#6b7280; --line:#e6e8eb;
+  --brand:#2a9d6b; --brand-soft:#e7f5ee; --good:#2a9d6b; --good-soft:#e7f5ee;
+  --warn:#b7791f; --warn-soft:#fdf3e0; --bad:#b4535a; --bad-soft:#fbeaec;
+  --rec:#4a74b8; --rec-soft:#e8eff9; --own:#7a63b8; --own-soft:#efeafa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 2px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:9px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--brand);border-color:var(--brand);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+.pill[aria-pressed=true]{background:var(--brand-soft);color:var(--brand);border-color:var(--brand);font-weight:600}
+.chip{font-size:12px;border-radius:999px;padding:2px 9px;display:inline-block;white-space:nowrap}
+.c-rec{background:var(--rec-soft);color:var(--rec)} .c-own{background:var(--own-soft);color:var(--own)}
+.c-good{background:var(--good-soft);color:var(--good)} .c-bad{background:var(--bad-soft);color:var(--bad)} .c-warn{background:var(--warn-soft);color:var(--warn)}
+.moments{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mdot{width:34px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;color:var(--mute);position:relative}
+.mdot[aria-pressed=true]{border-color:var(--brand);color:var(--ink);font-weight:700}
+.mdot.tk::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.mdot.hit{background:var(--good-soft)}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.trk{min-width:118px;flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
+.trk.next{border:2px solid var(--brand);background:var(--brand-soft)}
+.cover{height:42px;border-radius:7px;margin-bottom:6px;display:flex;align-items:flex-end;padding:4px 6px;color:#2b3138;font-weight:600;font-size:13px}
+.tname{font-weight:600;font-size:14px}.tid{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:6px 0 4px;overflow:hidden}.bar>i{display:block;height:100%;background:#7fcaa3}
+.bar.skip>i{background:#e0a1a6}
+.small{font-size:12px;color:var(--mute)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sys{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.sys.ours{border:2px solid var(--brand)}
+.sys h3{margin:0;font-size:14px}.sys .d{font-size:12px;color:var(--mute);margin-bottom:8px}
+.li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;font-size:13px}
+.li .n{width:18px;color:var(--mute);font-size:12px;text-align:right}
+.li.target{background:var(--good-soft);font-weight:700;color:var(--good)}
+.li .tag{margin-left:auto;font-size:11px;color:var(--mute)}
+.li.target .tag{color:var(--good)}
+.story{border-left:4px solid var(--brand);background:var(--brand-soft);padding:12px 14px;border-radius:0 10px 10px 0}
+.story p{margin:0 0 6px}.story p:last-child{margin:0}
+.hrow{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.hbar{height:16px;background:var(--line);border-radius:4px;overflow:hidden}.hbar>i{display:block;height:100%;background:var(--mute)}
+.hrow.ours .hbar>i{background:var(--brand)} .hrow.ours{font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right} th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:12px} tr.ours td{font-weight:700;color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}.kpi b{display:block;font-size:26px;color:var(--brand)}
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.hide{display:none}
+@media(max-width:560px){.hrow{grid-template-columns:100px 1fr 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Takeover-Aware Offline RL for Music Recommendation</h1>
+  <p class="sub">Replay of real listening on held-out test days (Yambda-50M). Tracks are anonymous catalogue ids, so they appear as Track 1, Track 2 and so on.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-replay" aria-selected="true" data-tab="replay">Replay: what is recommended</button>
+    <button class="tab" role="tab" id="t-impact" aria-selected="false" data-tab="impact">Impact of the project</button>
+  </div>
+
+  <section id="replay">
+    <div class="card">
+      <h2>1 · Pick a listener</h2>
+      <div class="row" id="users"></div>
+      <div class="small" id="userinfo" style="margin-top:8px"></div>
+      <div class="moments" id="moments" aria-label="Moments in this listener's test days"></div>
+      <div class="small" style="margin-top:8px">Each square is one moment of that listener's test-day. <span class="chip c-warn">orange dot</span> = a takeover moment, <span class="chip c-good">green</span> = our system had the next track in its top 10. Arrow keys also step through.</div>
+    </div>
+
+    <div class="card">
+      <h2>2 · What the listener had just heard</h2>
+      <div class="timeline" id="ctx"></div>
+    </div>
+
+    <div class="card">
+      <h2>3 · What the listener played next</h2>
+      <div class="row" id="nextbox"></div>
+    </div>
+
+    <div class="card">
+      <h2>4 · What each recommender would have queued (top 10)</h2>
+      <div class="grid4" id="recs"></div>
+    </div>
+
+    <div class="card">
+      <h2>5 · How this recommendation helps</h2>
+      <div class="story" id="story"></div>
+      <div style="margin-top:16px"><h2 id="scoretitle"></h2><div id="score"></div></div>
+    </div>
+  </section>
+
+  <section id="impact" class="hide">
+    <div class="card">
+      <h2>The problem the project targets</h2>
+      <div class="kpis">
+        <div class="kpi"><b>33.2%</b>of 1.60M recommendation runs end in a <i>takeover</i>: the listener drops the recommended queue and picks their own track</div>
+        <div class="kpi"><b>530,579</b>takeovers in the data, 71.8% of them right after a skipped recommendation</div>
+        <div class="kpi"><b>56.0%</b>of the tracks listeners then chose had never been recommended to them</div>
+      </div>
+      <p class="note">Standard recommenders learn only from the recommended tracks, so they never see what the listener actually wanted at that moment. The three ideas (A: takeover penalty, B: skipped-track ≺ chosen-track pairs, C: imitating own picks) put that signal into training.</p>
+    </div>
+
+    <div class="card">
+      <h2>Final full-data test results (Kaggle run, NDCG@10)</h2>
+      <table id="final"></table>
+      <p class="note">Listen+ = next track played at least 50%. Takeover = the track a listener picked after leaving a recommended run. Values from the final notebook runs on the full Yambda test day. Against History, the fused model is significantly better on Listen+ (+0.039) and statistically tied on takeover (−0.0024, CI −0.010 to +0.005).</p>
+    </div>
+
+    <div class="card">
+      <h2>Full test day: share of moments with the next track in the top 10</h2>
+      <div id="glob"></div>
+      <p class="note" id="globnote"></p>
+    </div>
+
+    <div class="card">
+      <h2>What this means, and what it does not</h2>
+      <p style="margin:0 0 6px"><b>Gain:</b> sequence-only recommenders (Sequential rules) almost never serve the track a listener walks away to play (takeover NDCG 0.018). Our fused model serves it about 8× as often (0.150), while keeping its Listen+ quality above the personal-history baseline (0.098 vs 0.059).</p>
+      <p style="margin:0 0 6px"><b>Limit:</b> on takeover alone, simple personal history is as good (0.152 vs 0.150, a tie), so the RL part adds its value on ordinary listens, not on takeovers. Idea A (penalty) had almost no effect in IQL.</p>
+      <p style="margin:0"><b>Scope of the replay tab:</b> it shows the real saved top-10 lists of the final Kaggle run for three example listeners. The three were picked because they have several takeovers that the model catches, so their moments show the method at its best; the full-test-day bars above are the fair summary. Hit rate in the top 10 is a different measure from NDCG@10.</p>
+    </div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.DEMO;
+const SYS = [
+  ["MostPop","Most popular","Same list for everyone"],
+  ["SeqRules","Sequential rules","Follows the last few tracks"],
+  ["History","Personal history","Replays what this user played recently"],
+  ["Ours","Takeover-aware RL (ours)","IQL + A + B + C, fused with history (w = 2)"]
+];
+const S = {u:0, m:0};
+const $ = id => document.getElementById(id);
+const hue = t => (t*47)%360;
+const cover = t => `<div class="cover" style="background:linear-gradient(135deg,hsl(${hue(t)} 55% 78%),hsl(${(hue(t)+40)%360} 60% 88%))">Track ${t}</div>`;
+const pct = x => (100*x).toFixed(1)+"%";
+
+function ctxCard(c, isNext){
+  const skip = c.pct < 50;
+  return `<div class="trk ${isNext?"next":""}" title="item_id ${c.id}">
+    ${cover(c.t)}
+    <div class="tid">item_id ${c.id}</div>
+    <div class="bar ${skip?"skip":""}"><i style="width:${c.pct}%"></i></div>
+    <div class="small">${skip?"skipped at ":"played "}${c.pct}%${c.like?" · liked":""}</div>
+    <span class="chip ${c.rec?"c-rec":"c-own"}">${c.rec?"recommended":"chosen by user"}</span></div>`;
+}
+
+function render(){
+  const U = D.users[S.u], M = U.moments[S.m];
+  document.querySelectorAll("#users .pill").forEach((b,i)=>b.setAttribute("aria-pressed", i===S.u));
+  $("userinfo").textContent = `${U.name} (anonymous id ${U.uid}): ${U.plays.toLocaleString()} plays in the log, ${U.stats.points} test-day moments, ${U.stats.takeovers} of them takeovers.`;
+  $("moments").innerHTML = U.moments.map((m,i)=>`<button class="mdot ${m.takeover?"tk":""} ${m.hit.Ours?"hit":""}" aria-pressed="${i===S.m}" data-i="${i}" title="Moment ${i+1}${m.takeover?" (takeover)":""}">${i+1}</button>`).join("");
+  $("ctx").innerHTML = M.ctx.map(c=>ctxCard(c,false)).join("");
+  const n = M.next, kind = n.rec ? "a recommended track" : "a track the user chose themselves";
+  $("nextbox").innerHTML = `<div style="min-width:150px">${ctxCard(n,true)}</div>
+    <div style="flex:1;min-width:240px">
+      ${M.takeover?`<span class="chip c-warn">Takeover</span> `:""}<span class="chip ${n.rec?"c-rec":"c-own"}">${n.rec?"recommended":"chosen by user"}</span>
+      <p style="margin:8px 0 0">The listener played <b>Track ${n.t}</b>, ${kind}.
+      ${M.takeover?"They had been listening to a recommended queue and left it to pick this track themselves. This is the moment a good recommender should have anticipated.":""}</p>
+      <p class="small" style="margin:6px 0 0">${n.prior===0?"First time this listener played it.":`The listener had played it <b>${n.prior}×</b> before`+(n.recd?`, ${n.recd}× via a recommendation.`:", never through a recommendation.")}</p>
+    </div>`;
+  $("recs").innerHTML = SYS.map(([k,name,desc])=>{
+    const hit = M.hit[k], r = M.rank[k];
+    const items = M.recs[k].map((x,i)=>{
+      const tgt = x.id===n.id;
+      return `<div class="li ${tgt?"target":""}" title="item_id ${x.id}"><span class="n">${i+1}</span><span>Track ${x.t}</span><span class="tag">${tgt?"← played next":(x.n?`heard ${x.n}×`:"new to user")}</span></div>`;
+    }).join("");
+    return `<div class="sys ${k==="Ours"?"ours":""}"><h3>${name}</h3><div class="d">${desc}</div>
+      <div style="margin-bottom:6px"><span class="chip ${hit?"c-good":"c-bad"}">${hit?`Hit at #${r}`:"Miss"}</span></div>${items}</div>`;
+  }).join("");
+  // story
+  const hits = SYS.filter(([k])=>M.hit[k]).map(s=>s[1]), misses = SYS.filter(([k])=>!M.hit[k]).map(s=>s[1]);
+  let p = [];
+  if(M.hit.Ours){
+    p.push(`<b>Our system had Track ${n.t} in its queue at position ${M.rank.Ours}.</b> `+(M.takeover?"The listener would not have needed to leave the recommended queue and search for it.":"The next track would have been one tap away instead of the listener having to find it."));
+  } else {
+    p.push(`<b>Our system did not have Track ${n.t} in its top 10 here.</b> `+(hits.length?`It was caught by: ${hits.join(", ")}.`:"No system surfaced it."));
+  }
+  if(M.hit.Ours && misses.length) p.push(`Missed by: ${misses.filter(x=>x!=="Takeover-aware RL (ours)").join(", ")||"none"}.`);
+  if(M.hit.Ours && !M.hit.SeqRules) p.push(`A sequence-only recommender, which follows the last few tracks, would not have found it: this is the gap the project addresses.`);
+  if(M.takeover && !M.hit.Ours) p.push(`Takeovers are hard: on the full test day ${pct(D.glob.hit_tk.Ours)} of takeover moments have the chosen track in our top 10 (Sequential rules: ${pct(D.glob.hit_tk.SeqRules)}).`);
+  $("story").innerHTML = p.map(x=>`<p>${x}</p>`).join("");
+  $("scoretitle").textContent = `${U.name} across all ${U.stats.points} test-day moments: how often the next track was in the top 10`;
+  $("score").innerHTML = SYS.map(([k,name])=>`<div class="hrow ${k==="Ours"?"ours":""}"><span>${name}</span><div class="hbar"><i style="width:${Math.min(100,U.stats[k]*100*3)}%"></i></div><span>${pct(U.stats[k])}</span></div>`).join("")
+    + `<div class="small">Bars are scaled ×3 for readability. Takeover moments only: ${SYS.map(([k,name])=>`${name.split(" (")[0]} ${U.stats[k+"_tk"]===null?"n/a":pct(U.stats[k+"_tk"])}`).join(" · ")} (${U.stats.takeovers} moments, small sample).</div>`;
+}
+
+// impact tab
+const FINAL = [
+  ["Sequential rules (SR)",0.082,0.018],["Personal history",0.059,0.152],["SASRec",0.036,0.026],
+  ["SR + history",0.091,0.087],["IQL + A + B + C",0.100,0.142],["IQL + A + B + C + history (ours)",0.098,0.150]
+];
+function renderImpact(){
+  $("final").innerHTML = `<tr><th>Method</th><th>Listen+ NDCG@10</th><th>Takeover NDCG@10</th></tr>` +
+    FINAL.map(r=>`<tr class="${r[0].includes("ours")?"ours":""}"><td>${r[0]}</td><td>${r[1].toFixed(3)}</td><td>${r[2].toFixed(3)}</td></tr>`).join("");
+  const g = D.glob;
+  const bars = (title, o) => `<div class="small" style="margin:8px 0 2px"><b>${title}</b></div>` + SYS.map(([k,name])=>`<div class="hrow ${k==="Ours"?"ours":""}"><span>${name}</span><div class="hbar"><i style="width:${Math.min(100,o[k]*100*3)}%"></i></div><span>${pct(o[k])}</span></div>`).join("");
+  $("glob").innerHTML = bars(`All ${g.points.toLocaleString()} test moments`, g.hit) + bars(`Takeover moments only (${g.takeovers})`, g.hit_tk);
+  $("globnote").textContent = `${g.users.toLocaleString()} users, full test day, final fused model (w = 2, chosen on validation). Bars scaled ×3. Sequential rules is strongest on ordinary moments but nearly blind to takeovers; personal history and ours catch the tracks listeners go back to.`;
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-tab]"); if(t){
+    document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b===t));
+    $("replay").classList.toggle("hide", t.dataset.tab!=="replay"); $("impact").classList.toggle("hide", t.dataset.tab!=="impact"); return; }
+  const u = e.target.closest("[data-u]"); if(u){ S.u=+u.dataset.u; S.m=0; render(); return; }
+  const m = e.target.closest("[data-i]"); if(m){ S.m=+m.dataset.i; render(); }
+});
+document.addEventListener("keydown", e=>{
+  const n = D.users[S.u].moments.length;
+  if(e.key==="ArrowRight"){ S.m=(S.m+1)%n; render(); } if(e.key==="ArrowLeft"){ S.m=(S.m+n-1)%n; render(); }
+});
+$("users").innerHTML = D.users.map((u,i)=>`<button class="pill" data-u="${i}" aria-pressed="${i===0}">${u.name}</button>`).join("");
+// open on a takeover moment the first user's system catches, if any
+(function(){ const ms = D.users[0].moments; const i = ms.findIndex(m=>m.takeover && m.hit.Ours); if(i>=0) S.m=i; })();
+render(); renderImpact();
+</script>
+</body>
+</html>

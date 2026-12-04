@@ -1,0 +1,24 @@
+{
+ "DecayPop": {
+  "half-life (h)": 720.0
+ },
+ "MostPop": {
+  "half-life (h)": Infinity
+ },
+ "History": {
+  "half-life (h)": 24.0
+ },
+ "SR": {
+  "window w": 3,
+  "history L": 1
+ },
+ "SASRec": {
+  "d": 64,
+  "layers": 3,
+  "heads": 2,
+  "max_len": 100,
+  "dropout": 0.2,
+  "lr": 0.0010717589973807439,
+  "trial": 1
+ }
+}
