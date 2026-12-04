@@ -1,6 +1,6 @@
 # Takeover-Aware Offline Reinforcement Learning for Music Recommendation on Yambda-50M
 
-**Interactive demo:** https://maanasa-n.github.io/reinforcement-learning/takeover-aware-offline-rl/demo/app/
+**Interactive demo:** https://rashmikabhushan.github.io/TakeOver-Rec/
 
 A music recommender plays a queue of songs for a listener. Sometimes the listener stops the queue and picks a song themselves. We call this a **takeover**. This project teaches an offline reinforcement learning (RL) recommender to learn from those moments, using only logged listening data from Yandex Music (the public Yambda-50M dataset).
 
